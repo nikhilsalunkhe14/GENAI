@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IAC Impact Story Factory</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
+</head>
+<body class="bg-slate-50 min-h-screen">
+    <div id="app">
+        <!-- Login/Register Modal -->
+        <div id="auth-modal" class="fixed inset-0 bg-slate-900 bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white p-8 rounded-xl shadow-2xl w-96 border border-slate-200">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-slate-800 mb-2" id="modal-title">Login</h2>
+                    <p class="text-slate-600 text-sm">IAC Impact Story Factory - Vision 2030</p>
+                </div>
+                <form id="auth-form">
+                    <div class="mb-4">
+                        <label class="block text-slate-700 text-sm font-semibold mb-2" for="email">Email</label>
+                        <input class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all" id="email" type="email" placeholder="Enter your email" required>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-slate-700 text-sm font-semibold mb-2" for="password">Password</label>
+                        <input class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all" id="password" type="password" placeholder="Enter your password" required>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <button class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all" type="submit" id="auth-submit">Login</button>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <button class="text-indigo-600 hover:text-indigo-800 text-sm font-medium" type="button" id="toggle-auth">Don't have an account? Register</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Main App -->
+        <div id="main-app" class="hidden">
+            <!-- Sidebar -->
+            <div class="flex h-screen">
+                <div class="bg-slate-900 text-white w-64 flex-shrink-0 shadow-xl">
+                    <div class="p-6 border-b border-slate-800">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center">
+                                <span class="text-white font-bold text-lg">IAC</span>
+                            </div>
+                            <div>
+                                <h1 class="text-xl font-bold">Impact Factory</h1>
+                                <p class="text-slate-400 text-xs">Vision 2030</p>
+                            </div>
+                        </div>
+                    </div>
+                    <nav class="mt-6">
+                        <a href="#" class="flex items-center px-6 py-3 text-slate-300 hover:bg-slate-800 hover:text-white transition-all" onclick="showPage('dashboard')">
+                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                            </svg>
+                            Dashboard
+                        </a>
+                        <a href="#" class="flex items-center px-6 py-3 text-slate-300 hover:bg-slate-800 hover:text-white transition-all" onclick="showPage('ingest')">
+                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                            </svg>
+                            Ingest Data
+                        </a>
+                        <a href="#" class="flex items-center px-6 py-3 text-slate-300 hover:bg-slate-800 hover:text-white transition-all" onclick="showPage('review')">
+                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Review Stories
+                        </a>
+                        <div class="border-t border-slate-800 mt-6 pt-6">
+                            <a href="#" class="flex items-center px-6 py-3 text-slate-300 hover:bg-slate-800 hover:text-white transition-all" onclick="logout()">
+                                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                                </svg>
+                                Logout
+                            </a>
+                        </div>
+                    </nav>
+                </div>
+
+                <!-- Main Content -->
+                <div class="flex-1 p-8">
+                    <!-- Dashboard -->
+                    <div id="dashboard-page" class="page">
+                        <div class="mb-8">
+                            <h1 class="text-3xl font-bold text-slate-800 mb-2">Dashboard</h1>
+                            <p class="text-slate-600">Monitor your impact story generation pipeline</p>
+                        </div>
+                        
+                        <!-- Stats Cards -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                            <div class="bg-white rounded-xl shadow-lg border border-slate-200 p-6 hover:shadow-xl transition-shadow">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-slate-600 text-sm font-medium mb-1">Total Stories</p>
+                                        <p id="total-stories" class="text-3xl font-bold text-slate-800">0</p>
+                                    </div>
+                                    <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white rounded-xl shadow-lg border border-slate-200 p-6 hover:shadow-xl transition-shadow">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-slate-600 text-sm font-medium mb-1">Pending Review</p>
+                                        <p id="pending-stories" class="text-3xl font-bold text-amber-600">0</p>
+                                    </div>
+                                    <div class="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white rounded-xl shadow-lg border border-slate-200 p-6 hover:shadow-xl transition-shadow">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-slate-600 text-sm font-medium mb-1">Approved Stories</p>
+                                        <p id="approved-stories" class="text-3xl font-bold text-emerald-600">0</p>
+                                    </div>
+                                    <div class="w-12 h-12 bg-emerald-100 rounded-lg flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Recent Stories -->
+                        <div class="bg-white rounded-xl shadow-lg border border-slate-200 p-6">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="text-xl font-bold text-slate-800">Recent Stories</h3>
+                                <div class="relative">
+                                    <input id="story-search" type="text" placeholder="Search stories..." class="pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                                    <svg class="w-5 h-5 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div id="recent-stories" class="space-y-3"></div>
+                        </div>
+                    </div>
+
+                    <!-- Ingest Page -->
+                    <div id="ingest-page" class="page hidden">
+                        <h2 class="text-2xl font-bold mb-4">Ingest Raw Data</h2>
+                        <div class="mb-4">
+                            <p class="text-sm text-gray-600">Upload a CSV file with columns: raw_text, region (optional). Or paste raw text below.</p>
+                        </div>
+                        <form id="ingest-form" class="bg-white p-6 rounded shadow relative">
+                            <div id="ingest-loader" class="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center hidden">
+                                <div class="animate-pulse">
+                                    <div class="h-6 bg-gray-300 rounded w-48 mb-2"></div>
+                                    <div class="h-6 bg-gray-300 rounded w-32"></div>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-gray-700 text-sm font-bold mb-2" for="csv-file">Upload CSV (Optional)</label>
+                                <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="csv-file" type="file" accept=".csv">
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-gray-700 text-sm font-bold mb-2" for="raw-text">Raw Text Data (or leave blank if using CSV)</label>
+                                <textarea class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline h-32" id="raw-text"></textarea>
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-gray-700 text-sm font-bold mb-2" for="length">Narrative Length</label>
+                                <select class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="length">
+                                    <option value="50">50 words (LinkedIn snippet)</option>
+                                    <option value="200" selected>200 words (Standard story)</option>
+                                    <option value="500">500 words (Detailed case study)</option>
+                                </select>
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-gray-700 text-sm font-bold mb-2" for="region">Region (Optional)</label>
+                                <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="region" type="text">
+                            </div>
+                            <div class="mb-4">
+                                <label class="flex items-center">
+                                    <input type="checkbox" id="consent" class="mr-2" required>
+                                    <span class="text-sm">I confirm participant permission to use this data for impact storytelling.</span>
+                                </label>
+                            </div>
+                            <button class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline" type="submit">Process & Generate Story</button>
+                        </form>
+                    </div>
+
+                    <!-- Review Page -->
+                    <div id="review-page" class="page hidden">
+                        <h2 class="text-2xl font-bold mb-4">Review AI-Generated Stories</h2>
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            <div class="bg-white p-4 rounded shadow">
+                                <h3 class="font-bold mb-2">Raw Text</h3>
+                                <div id="raw-text-display" class="bg-gray-100 p-4 rounded min-h-64 whitespace-pre-wrap"></div>
+                            </div>
+                            <div class="bg-white p-4 rounded shadow">
+                                <h3 class="font-bold mb-2">AI Generated Narrative</h3>
+                                <div id="generated-narrative-display" class="bg-gray-100 p-4 rounded min-h-64 whitespace-pre-wrap" contenteditable="false"></div>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex space-x-2">
+                            <button id="prev-story" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">Previous</button>
+                            <button id="edit-story" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Edit Narrative</button>
+                            <button id="save-story" class="bg-green-600 hover:bg-green-800 text-white font-bold py-2 px-4 rounded hidden">Save Changes</button>
+                            <button id="approve-story" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">Approve</button>
+                            <button id="reject-story" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">Reject</button>
+                            <button id="next-story" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">Next</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Story Preview Modal -->
+    <div id="story-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg max-w-4xl max-h-screen overflow-y-auto m-4 w-full">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-2xl font-bold">Story Preview</h3>
+                    <button onclick="hideStoryModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                </div>
+                <div class="mb-4">
+                    <span class="inline-block px-3 py-1 text-sm font-semibold rounded-full" id="story-status-badge"></span>
+                    <span class="ml-2 text-gray-600" id="story-region"></span>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <h4 class="font-bold mb-2">Original Text</h4>
+                        <div id="modal-raw-text" class="bg-gray-100 p-4 rounded h-64 overflow-y-auto whitespace-pre-wrap"></div>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-2">Generated Story</h4>
+                        <div id="modal-generated-narrative" class="bg-gray-100 p-4 rounded h-64 overflow-y-auto whitespace-pre-wrap"></div>
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-2">
+                    <button onclick="exportToPDF()" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">
+                        📄 Export as PDF
+                    </button>
+                    <button onclick="hideStoryModal()" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        const notyf = new Notyf();
+        
+        // centralized state store
+        const store = {
+            token: null,
+            user: null,
+            stories: [],
+            currentStoryIndex: 0,
+            apiClient: null,
+            init() {
+                this.token = localStorage.getItem('token');
+                if (!this.token) {
+                    // try cookie
+                    const match = document.cookie.match(/(?:^|; )access_token=([^;]+)/);
+                    if (match) this.token = match[1];
+                }
+                this.apiClient = createApiClient();
+            },
+            async loadStories() {
+                try {
+                    this.stories = await this.apiClient.request('/api/stories');
+                } catch (e) {
+                    throw e;
+                }
+            }
+        };
+
+        // API client factory with retries
+        function createApiClient() {
+            const maxRetries = 2;
+            const retryDelay = 1000;
+
+            async function request(endpoint, options = {}) {
+                const headers = {
+                    'Content-Type': 'application/json',
+                    ...options.headers
+                };
+                if (store.token) {
+                    headers['Authorization'] = `Bearer ${store.token}`;
+                }
+
+                for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                    try {
+                        const response = await fetch(`${API_BASE}${endpoint}`, {
+                            ...options,
+                            headers
+                        });
+                        if (!response.ok) {
+                            if (response.status >= 500 && attempt < maxRetries) {
+                                await new Promise(r => setTimeout(r, retryDelay));
+                                continue;
+                            }
+                            const errText = await response.text();
+                            throw new Error(`HTTP ${response.status}: ${errText}`);
+                        }
+                        return response.json();
+                    } catch (err) {
+                        if (attempt === maxRetries) throw err;
+                    }
+                }
+            }
+            return { request };
+        }
+
+        // UI helpers
+        function showAuthModal(isRegister = false) {
+            document.getElementById('auth-modal').classList.remove('hidden');
+            document.getElementById('modal-title').textContent = isRegister ? 'Register' : 'Login';
+            document.getElementById('auth-submit').textContent = isRegister ? 'Register' : 'Login';
+            document.getElementById('toggle-auth').textContent = isRegister ? 'Login' : 'Register';
+        }
+        function hideAuthModal() { document.getElementById('auth-modal').classList.add('hidden'); }
+        async function handleAuth(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const isRegister = document.getElementById('modal-title').textContent === 'Register';
+
+            try {
+                const response = await store.apiClient.request(`/api/auth/${isRegister ? 'register' : 'login'}`, {
+                    method: 'POST',
+                    body: JSON.stringify({ email, password })
+                });
+                
+                if (response && response.access_token) {
+                    store.token = response.access_token;
+                    localStorage.setItem('token', store.token);
+                    hideAuthModal();
+                    initApp();
+                    notyf.success(`${isRegister ? 'Registration' : 'Login'} successful!`);
+                } else {
+                    // Log the full response for debugging
+                    console.log('Auth response:', response);
+                    console.log('Response data:', JSON.stringify(response, null, 2));
+                    
+                    if (!response || !response.access_token) {
+                        console.error('No access_token in response:', response);
+                        throw new Error(response?.detail || 'Authentication failed');
+                    }
+                }
+            } catch (error) {
+                console.error('Authentication failed:', error);
+                console.error('Error type:', typeof error);
+                console.error('Error message:', error?.message || 'Unknown error');
+                console.error('Error details:', error ? JSON.stringify(error) : 'Error object is null or undefined');
+                notyf.error(`Authentication failed: ${error?.message || error?.detail || 'Unknown error'}`);
+            }
+        }
+        function logout() {
+            store.token = null;
+            localStorage.removeItem('token');
+            // remove cookies
+            document.cookie = 'access_token=; Max-Age=0; path=/';
+            document.cookie = 'refresh_token=; Max-Age=0; path=/';
+            document.getElementById('main-app').classList.add('hidden');
+            showAuthModal();
+        }
+
+        // navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`${pageId}-page`).classList.remove('hidden');
+            if (pageId === 'dashboard') loadDashboard();
+            if (pageId === 'review') loadReviewPage();
+        }
+
+        // dashboard
+        async function loadDashboard() {
+            try {
+                await store.loadStories();
+                const searchTerm = document.getElementById('story-search').value.toLowerCase();
+                let list = store.stories;
+                if (searchTerm) {
+                    list = list.filter(s =>
+                        s.raw_text.toLowerCase().includes(searchTerm) ||
+                        s.generated_narrative.toLowerCase().includes(searchTerm)
+                    );
+                }
+                document.getElementById('total-stories').textContent = list.length;
+                document.getElementById('pending-stories').textContent = list.filter(s => s.status === 'pending').length;
+                document.getElementById('approved-stories').textContent = list.filter(s => s.status === 'approved').length;
+                const recent = document.getElementById('recent-stories');
+                recent.innerHTML = '';
+                list.slice(0,5).forEach(s => {
+                    const div = document.createElement('div');
+                    div.className='p-2 bg-gray-50 rounded cursor-pointer hover:bg-gray-100 transition-colors';
+                    div.innerHTML = `<strong>${s.region||'Unknown'}:</strong> ${s.generated_narrative.substring(0,100)}...`;
+                    div.onclick = () => showStoryModal(s);
+                    recent.appendChild(div);
+                });
+            } catch (err) { notyf.error('Failed to load dashboard: '+err.message); }
+        }
+
+        // ingest
+        async function handleIngest(e) {
+            e.preventDefault();
+            const rawText = document.getElementById('raw-text').value.trim();
+            const region = document.getElementById('region').value.trim();
+            const length = document.getElementById('length').value;
+            const consent = document.getElementById('consent').checked;
+            const fileInput = document.getElementById('csv-file');
+            const file = fileInput.files[0];
+            const button = e.target.querySelector('button[type="submit"]');
+            const loader = document.getElementById('ingest-loader');
+            
+            // Validate consent
+            if (!consent && !file) {
+                notyf.error('Participant consent is required for manual data entry');
+                return;
+            }
+            
+            button.disabled=true; 
+            button.textContent='Processing...';
+            loader.classList.remove('hidden');
+            
+            try {
+                if (file) {
+                    // Batch upload
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    await store.apiClient.request('/api/stories/batch', {
+                        method:'POST', body: formData, headers: {} // let browser set content-type
+                    });
+                    notyf.success('Batch stories ingested!');
+                } else if (rawText) {
+                    // Single story
+                    await store.apiClient.request('/api/stories', {
+                        method:'POST', body: JSON.stringify({
+                            raw_text: rawText, 
+                            region: region || undefined, 
+                            length,
+                            consent: true
+                        })
+                    });
+                    notyf.success('Story generated!');
+                } else {
+                    throw new Error('Provide raw text or upload CSV');
+                }
+                e.target.reset();
+                loadDashboard();
+            } catch(err){ 
+                notyf.error('Ingest failed: '+err.message); 
+            }
+            finally{ 
+                button.disabled=false; 
+                button.textContent='Process & Generate Story'; 
+                loader.classList.add('hidden'); 
+            }
+        }
+
+        // review
+        function displayCurrentStory() {
+            const pending = store.stories.filter(s=>s.status==='pending');
+            if(!pending.length) return;
+            const s = pending[store.currentStoryIndex];
+            document.getElementById('raw-text-display').textContent=s.raw_text;
+            const genDisplay = document.getElementById('generated-narrative-display');
+            genDisplay.textContent=s.generated_narrative;
+            genDisplay.contentEditable = false;
+            genDisplay.classList.remove('bg-white', 'border');
+            genDisplay.classList.add('bg-gray-100');
+            document.getElementById('edit-story').classList.remove('hidden');
+            document.getElementById('save-story').classList.add('hidden');
+        }
+        async function updateStoryStatus(st) {
+            const pending = store.stories.filter(s=>s.status==='pending');
+            if(!pending.length) return;
+            const story=pending[store.currentStoryIndex];
+            console.log('Story data:', story); // Debug log
+            console.log('Story _id:', story._id); // Debug log
+            try{
+                const url = `/api/stories/${story._id}/review`;
+                console.log('Making request to:', url); // Debug log
+                const response = await store.apiClient.request(url,{
+                    method:'PUT', body:JSON.stringify({status:st})
+                });
+                console.log('Response:', response); // Debug log
+                story.status=st; notyf.success(`Story ${st}!`); loadReviewPage();
+            }catch(e){
+                console.error('Update failed error:', e); // Debug log
+                notyf.error('Update failed:'+e.message);
+            }        }
+        function editNarrative() {
+            const genDisplay = document.getElementById('generated-narrative-display');
+            genDisplay.contentEditable = true;
+            genDisplay.classList.remove('bg-gray-100');
+            genDisplay.classList.add('bg-white', 'border', 'border-gray-300');
+            document.getElementById('edit-story').classList.add('hidden');
+            document.getElementById('save-story').classList.remove('hidden');
+        }
+        async function saveNarrative() {
+            const pending = store.stories.filter(s=>s.status==='pending');
+            if(!pending.length) return;
+            const story=pending[store.currentStoryIndex];
+            console.log('Save - Story data:', story); // Debug log
+            console.log('Save - Story _id:', story._id); // Debug log
+            const newNarrative = document.getElementById('generated-narrative-display').textContent.trim();
+            try{
+                await store.apiClient.request(`/api/stories/${story._id}`,{
+                    method:'PUT', body:JSON.stringify({generated_narrative: newNarrative})
+                });
+                story.generated_narrative = newNarrative;
+                notyf.success('Narrative updated!');
+                displayCurrentStory(); // reset to view mode
+            }catch(e){notyf.error('Save failed:'+e.message);}
+        }
+        async function loadReviewPage(){
+            const rawDisplay = document.getElementById('raw-text-display');
+            const genDisplay = document.getElementById('generated-narrative-display');
+            // show simple skeleton loader
+            rawDisplay.classList.add('animate-pulse','bg-gray-200');
+            genDisplay.classList.add('animate-pulse','bg-gray-200');
+            rawDisplay.textContent = '';
+            genDisplay.textContent = '';
+
+            await store.loadStories();
+            const pending=store.stories.filter(s=>s.status==='pending');
+
+            // remove loader styles
+            rawDisplay.classList.remove('animate-pulse','bg-gray-200');
+            genDisplay.classList.remove('animate-pulse','bg-gray-200');
+
+            if(!pending.length){
+                rawDisplay.textContent='No pending stories.';
+                genDisplay.textContent='';
+                return;
+            }
+            store.currentStoryIndex=0; displayCurrentStory();
+        }
+
+        // Story Modal Functions
+        let currentStory = null;
+
+        function showStoryModal(story) {
+            currentStory = story;
+            document.getElementById('modal-raw-text').textContent = story.raw_text;
+            document.getElementById('modal-generated-narrative').innerHTML = story.generated_narrative;
+            document.getElementById('story-region').textContent = `Region: ${story.region || 'Global'}`;
+            
+            // Set status badge
+            const badge = document.getElementById('story-status-badge');
+            badge.textContent = story.status;
+            badge.className = 'inline-block px-3 py-1 text-sm font-semibold rounded-full ';
+            
+            switch(story.status) {
+                case 'approved':
+                    badge.className += 'bg-green-100 text-green-800';
+                    break;
+                case 'rejected':
+                    badge.className += 'bg-red-100 text-red-800';
+                    break;
+                case 'pending':
+                    badge.className += 'bg-yellow-100 text-yellow-800';
+                    break;
+                default:
+                    badge.className += 'bg-gray-100 text-gray-800';
+            }
+            
+            document.getElementById('story-modal').classList.remove('hidden');
+        }
+
+        function hideStoryModal() {
+            document.getElementById('story-modal').classList.add('hidden');
+            currentStory = null;
+        }
+
+        function exportToPDF() {
+            if (!currentStory) return;
+            
+            // Create a new window for printing
+            const printWindow = window.open('', '_blank');
+            
+            // Generate the HTML content for the PDF
+            const htmlContent = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>IAC Impact Story - ${currentStory.region || 'Global'}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; }
+                        .header { text-align: center; margin-bottom: 40px; border-bottom: 3px solid #4F46E5; padding-bottom: 20px; }
+                        .header h1 { color: #4F46E5; margin: 0; }
+                        .header p { color: #666; margin: 5px 0; }
+                        .section { margin-bottom: 30px; }
+                        .section h2 { color: #333; border-left: 4px solid #4F46E5; padding-left: 15px; }
+                        .status { display: inline-block; padding: 5px 15px; border-radius: 20px; font-size: 12px; font-weight: bold; text-transform: uppercase; }
+                        .status.approved { background: #D1FAE5; color: #065F46; }
+                        .status.pending { background: #FEF3C7; color: #92400E; }
+                        .status.rejected { background: #FEE2E2; color: #991B1B; }
+                        .content { background: #F9FAFB; padding: 20px; border-radius: 8px; white-space: pre-wrap; }
+                        .footer { text-align: center; margin-top: 40px; color: #666; font-size: 12px; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>IAC Impact Story Factory</h1>
+                        <p>Vision 2030 - Transforming Lives Through Education</p>
+                        <p>Generated on: ${new Date().toLocaleDateString()}</p>
+                    </div>
+                    
+                    <div class="section">
+                        <h2>Story Information</h2>
+                        <p><strong>Region:</strong> ${currentStory.region || 'Global'}</p>
+                        <p><strong>Status:</strong> <span class="status ${currentStory.status}">${currentStory.status}</span></p>
+                    </div>
+                    
+                    <div class="section">
+                        <h2>Original Participant Story</h2>
+                        <div class="content">${currentStory.raw_text}</div>
+                    </div>
+                    
+                    <div class="section">
+                        <h2>AI-Generated Impact Narrative</h2>
+                        <div class="content">${currentStory.generated_narrative}</div>
+                    </div>
+                    
+                    <div class="footer">
+                        <p> 2024 IAC Impact Story Factory | Empowering Communities, Transforming Futures</p>
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            printWindow.document.write(htmlContent);
+            printWindow.document.close();
+            
+            // Wait for the content to load, then print
+            printWindow.onload = function() {
+                printWindow.print();
+                printWindow.close();
+            };
+            
+            notyf.success('PDF export initiated! Check your print dialog.');
+        }
+
+        // listeners
+        document.getElementById('auth-form').addEventListener('submit', handleAuth);
+        document.getElementById('toggle-auth').addEventListener('click',()=>{
+            const isRegister = document.getElementById('modal-title').textContent === 'Login';
+            showAuthModal(isRegister);
+        });
+        document.getElementById('ingest-form').addEventListener('submit',handleIngest);
+        document.getElementById('edit-story').addEventListener('click', editNarrative);
+        document.getElementById('save-story').addEventListener('click', saveNarrative);
+        document.getElementById('approve-story').addEventListener('click',()=>updateStoryStatus('approved'));
+        document.getElementById('reject-story').addEventListener('click',()=>updateStoryStatus('rejected'));
+
+        // initialize
+        store.init(); // Initialize store first
+        async function initApp() {
+            console.log('=== INITIALIZING APP ===');
+            console.log('Token from localStorage:', localStorage.getItem('token'));
+            console.log('Token from store:', store.token);
+            
+            if (!store.token) {
+                console.log('No token found, showing auth modal');
+                showAuthModal();
+                return;
+            }
+            
+            // Force dashboard load for testing
+            console.log('Loading dashboard...');
+            document.getElementById('main-app').classList.remove('hidden');
+            showPage('dashboard');
+        }
+
+        // Initialize app on load
+        initApp();
+
+    </script>
+</body>
+</html>
